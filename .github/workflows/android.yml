@@ -1,0 +1,87 @@
+name: Android build, emulator proof, Play publish
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: build, publish or verify
+        required: true
+        default: build
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - if: inputs.mode != 'verify'
+        uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - if: inputs.mode != 'verify'
+        uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Guard tests (double-back, permissions, digits, target API)
+        if: inputs.mode != 'verify'
+        run: python3 tools/guard_test.py
+      - name: Unit tests and signed release build (unified fleet key)
+        if: inputs.mode != 'verify'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_STORE_PASSWORD: ${{ secrets.KEYSTORE_STORE_PASSWORD }}
+          KEYSTORE_KEY_ALIAS: ${{ secrets.KEYSTORE_KEY_ALIAS }}
+          KEYSTORE_KEY_PASSWORD: ${{ secrets.KEYSTORE_KEY_PASSWORD }}
+        run: |
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > /tmp/ks.jks
+          export KS_PATH=/tmp/ks.jks
+          gradle :app:testReleaseUnitTest :app:assembleRelease :app:bundleRelease --no-daemon
+          ls -la app/build/outputs/apk/release app/build/outputs/bundle/release
+      - name: Verify APK identity, permissions, icon, signature
+        if: inputs.mode != 'verify'
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -1)
+          APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
+          $AAPT dump badging $APK | grep -E "package:|sdkVersion|targetSdkVersion|application-label:|launchable-activity|icon" || true
+          echo "PERMISSIONS_BEGIN"; $AAPT dump permissions $APK; echo "PERMISSIONS_END"
+          $APKSIGNER verify --print-certs $APK | grep -E "Signer #1 certificate DN|SHA-256" || true
+          unzip -l $APK | grep -E "ic_launcher" || true
+          echo "APK_SHA256 $(sha256sum $APK | cut -d' ' -f1)"
+          echo "AAB_SHA256 $(sha256sum app/build/outputs/bundle/release/app-release.aab | cut -d' ' -f1)"
+      - name: Emulator proof on release build
+        if: inputs.mode != 'verify'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: python3 tools/emu_drive.py app/build/outputs/apk/release/app-release.apk
+      - name: Compose store screenshots from real emulator screens
+        if: inputs.mode != 'verify'
+        run: |
+          pip install -q pillow
+          ls -la emu-shots
+          python3 tools/compose_screenshots.py
+          ls store/images | wc -l
+      - name: Upload proof artifacts
+        if: inputs.mode != 'verify'
+        uses: actions/upload-artifact@v4
+        with:
+          name: orient-store-proof
+          path: |
+            emu-shots
+            store/images
+            app/build/outputs/apk/release/app-release.apk
+      - name: Publish to Google Play and send for review
+        if: inputs.mode == 'publish'
+        env:
+          PLAY_SA_JSON: ${{ secrets.FIREBASE_SA_JSON }}
+        run: |
+          pip install -q google-auth requests
+          printf '%s' "$PLAY_SA_JSON" > play-sa.json
+          python3 tools/play_publish.py
+      - name: Independent Play read-back
+        if: inputs.mode == 'publish' || inputs.mode == 'verify'
+        env:
+          PLAY_SA_JSON: ${{ secrets.FIREBASE_SA_JSON }}
+        run: |
+          pip install -q google-auth requests
+          printf '%s' "$PLAY_SA_JSON" > play-sa.json
+          python3 tools/play_verify.py
