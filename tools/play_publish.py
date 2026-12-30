@@ -3,7 +3,7 @@ from google.oauth2 import service_account
 from google.auth.transport.requests import AuthorizedSession
 
 PKG = 'com.orient.store'
-VERSION_CODE = 2
+VERSION_CODE = 3
 LANGS = ['en-US', 'ar', 'de-DE']
 
 c = service_account.Credentials.from_service_account_file(
@@ -79,6 +79,13 @@ try:
             'releaseNotes': notes,
         }],
     }))
+    if os.environ.get('SAVE_ONLY') == '1':
+        r2 = s.post(B + f'/edits/{eid}:commit', params={'changesNotSentForReview': 'true'})
+        print('SAVE_ONLY_COMMIT_TRUE', r2.status_code, r2.text[:1000])
+        if r2.status_code != 200:
+            raise SystemExit('SAVE_ONLY_FAILED')
+        print('SAVED_NOT_SENT save_only=true')
+        raise SystemExit(0)
     r = s.post(B + f'/edits/{eid}:validate')
     print('VALIDATE', r.status_code, r.text[:1500])
     sent = False
