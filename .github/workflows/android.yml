@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: build, publish or verify
+        description: build, publish, publish-fast or verify
         required: true
         default: build
 jobs:
@@ -51,7 +51,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Emulator proof on release build
-        if: inputs.mode != 'verify'
+        if: inputs.mode != 'verify' && inputs.mode != 'publish-fast'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -60,7 +60,7 @@ jobs:
           profile: pixel_6
           script: python3 tools/emu_drive.py app/build/outputs/apk/release/app-release.apk
       - name: Compose store screenshots from real emulator screens
-        if: inputs.mode != 'verify'
+        if: inputs.mode != 'verify' && inputs.mode != 'publish-fast'
         run: |
           pip install -q pillow
           ls -la emu-shots
@@ -76,7 +76,7 @@ jobs:
             store/images
             app/build/outputs/apk/release/app-release.apk
       - name: Publish to Google Play and send for review
-        if: inputs.mode == 'publish'
+        if: inputs.mode == 'publish' || inputs.mode == 'publish-fast'
         env:
           PLAY_SA_JSON: ${{ secrets.FIREBASE_SA_JSON }}
         run: |
@@ -84,7 +84,7 @@ jobs:
           printf '%s' "$PLAY_SA_JSON" > play-sa.json
           python3 tools/play_publish.py
       - name: Independent Play read-back
-        if: inputs.mode == 'publish' || inputs.mode == 'verify'
+        if: inputs.mode == 'publish' || inputs.mode == 'publish-fast' || inputs.mode == 'verify'
         env:
           PLAY_SA_JSON: ${{ secrets.FIREBASE_SA_JSON }}
         run: |
