@@ -83,9 +83,22 @@ try:
     print('VALIDATE', r.status_code, r.text[:1500])
     r = s.post(B + f'/edits/{eid}:commit', params={'changesNotSentForReview': 'false'})
     print('SEND_COMMIT', r.status_code, r.text[:1500])
-    if r.status_code != 200:
-        raise SystemExit('SEND_FAILED')
-    print('SEND_OK changesNotSentForReview=false')
+    if r.status_code == 200:
+        print('SEND_OK changesNotSentForReview=false')
+    else:
+        # Some apps must first save changes, then send in a second edit.
+        r2 = s.post(B + f'/edits/{eid}:commit', params={'changesNotSentForReview': 'true'})
+        print('SAVE_COMMIT_TRUE', r2.status_code, r2.text[:1000])
+        if r2.status_code != 200:
+            raise SystemExit('SAVE_FAILED')
+        e2 = check('EDIT2_CREATE', s.post(B + '/edits', json={}))
+        eid2 = e2.json()['id']
+        r3 = s.post(B + f'/edits/{eid2}:commit', params={'changesNotSentForReview': 'false'})
+        print('SEND_COMMIT_SECOND_EDIT', r3.status_code, r3.text[:1500])
+        if r3.status_code != 200:
+            s.delete(B + f'/edits/{eid2}')
+            raise SystemExit('SEND_FAILED_SECOND_EDIT')
+        print('SEND_OK_SECOND_EDIT changesNotSentForReview=false')
 except SystemExit:
     s.delete(B + f'/edits/{eid}')
     print('EDIT_DELETED_AFTER_FAILURE')
