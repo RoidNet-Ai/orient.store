@@ -150,7 +150,7 @@ public class MainActivity extends Activity {
         GradientDrawable grad = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
                 new int[]{TEAL_DARK, TEAL});
         header.setBackground(grad);
-        header.setPadding(dp(20), dp(18), dp(20), dp(18));
+        header.setPadding(dp(20), dp(44), dp(20), dp(18));
         LinearLayout titleRow = row();
         TextView titleView = text(title, 26, Color.WHITE, true);
         titleRow.addView(titleView, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));

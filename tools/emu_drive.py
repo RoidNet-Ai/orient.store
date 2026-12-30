@@ -84,7 +84,9 @@ sh('adb','shell','am','start','-n','com.orient.store/.MainActivity'); time.sleep
 switched=False
 for attempt in range(3):
     if find('English'): switched=True; break
-    tap_text('العربية', required=False); time.sleep(1)
+    pos=find('العربية'); print('AR_BUTTON_POS',pos)
+    if pos: sh('adb','shell','input','tap',str(pos[0]),str(pos[1]))
+    time.sleep(1.5); dump_text()
     if find('English'): switched=True; break
 print('AR_SWITCHED', switched)
 if switched:
