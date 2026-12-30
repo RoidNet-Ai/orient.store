@@ -6,7 +6,7 @@ if 'uses-permission' in manifest: errors.append('manifest declares a permission'
 if 'com.orient.store' not in (root/'app/build.gradle').read_text(): errors.append('package missing')
 gradle = (root/'app/build.gradle').read_text()
 m = re.search(r'targetSdk (\d+)', gradle)
-if not m or int(m.group(1)) < 35: errors.append('targetSdk below 35')
+if not m or int(m.group(1)) < 36: errors.append('targetSdk below 36')
 src = '\n'.join(p.read_text(errors='ignore') for p in (root/'app/src/main/java').rglob('*.java'))
 for needle in ['Press back again to exit', 'اضغط مرة ثانية للخروج', '2000',
                '"Edit"', '"Delete"', 'تعديل', 'حذف',
