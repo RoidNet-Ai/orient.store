@@ -36,7 +36,7 @@ apk = sys.argv[1]
 sh('adb','install','-r',apk)
 print('INSTALLED')
 sh('adb','shell','am','start','-n','com.orient.store/.MainActivity'); time.sleep(3)
-tap_text('Start', required=False)
+tap_text('START', required=False)
 dump_text(); shot('01-home-empty')
 # quick add Milk, then add Eggs via form
 tap_text('Milk'); dump_text(); shot('02-list-one')
