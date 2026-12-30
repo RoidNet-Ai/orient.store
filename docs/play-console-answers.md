@@ -16,4 +16,9 @@
 - Contact email: info@roidnet.com
 - Contact website: https://roidnet.com
 - Financial features: My app doesn't provide any financial features
-  (exact blocker from Play API 2026-12-30: "You must let us know whether your app includes any financial features.")
+  (proven blocker 2026-12-30 run 52782005149: target API 36, versionCode 3,
+  Data Safety 204, bundle/listings/images/details accepted in the edit, then
+  commit changesNotSentForReview=true refused 403 "You must let us know
+  whether your app includes any financial features."; edit deleted, old
+  Orient All In code 1 unchanged, read-back run 52782439735. After this
+  declaration Muse runs publish-fast, sends explicitly and reads back.)
