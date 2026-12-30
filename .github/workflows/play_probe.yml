@@ -1,0 +1,12 @@
+name: Play probe com.orient.store (read-only)
+on: { workflow_dispatch: {} }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q google-auth requests
+      - env: { PLAY_SA_JSON: "${{ secrets.FIREBASE_SA_JSON }}" }
+        run: |
+          printf '%s' "$PLAY_SA_JSON" > play-sa.json
+          python3 tools/play_probe.py
