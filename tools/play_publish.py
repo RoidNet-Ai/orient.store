@@ -109,7 +109,9 @@ try:
             s.delete(B + f'/edits/{eid2}')
             raise SystemExit('SEND_FAILED_SECOND_EDIT')
         print('SEND_OK_SECOND_EDIT changesNotSentForReview=false')
-except SystemExit:
+except SystemExit as ex:
+    if ex.code == 0:
+        raise
     s.delete(B + f'/edits/{eid}')
     print('EDIT_DELETED_AFTER_FAILURE')
     raise
