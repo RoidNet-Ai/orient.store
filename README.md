@@ -1,7 +1,7 @@
 # Orient Shopping List (com.orient.store)
 
 Simple offline shopping list. No account, no network use, no ads in this version, no permissions.
-Items are saved only on the phone. English and Arabic UI. Target API 35.
+Items are saved only on the phone. English and Arabic UI. Target API 36.
 
 Privacy policy: https://roidnet.com/links/app-privacy.html
 Terms: https://roidnet.com/links/app-terms.html
