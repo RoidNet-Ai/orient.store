@@ -15,3 +15,5 @@
 - Health / finance declarations: Not applicable
 - Contact email: info@roidnet.com
 - Contact website: https://roidnet.com
+- Financial features: My app doesn't provide any financial features
+  (exact blocker from Play API 2026-12-30: "You must let us know whether your app includes any financial features.")

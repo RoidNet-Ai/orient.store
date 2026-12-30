@@ -81,12 +81,15 @@ try:
     }))
     r = s.post(B + f'/edits/{eid}:validate')
     print('VALIDATE', r.status_code, r.text[:1500])
-    r = s.post(B + f'/edits/{eid}:commit', params={'changesNotSentForReview': 'false'})
-    print('SEND_COMMIT', r.status_code, r.text[:1500])
+    sent = False
     if r.status_code == 200:
+        r = s.post(B + f'/edits/{eid}:commit', params={'changesNotSentForReview': 'false'})
+        print('SEND_COMMIT', r.status_code, r.text[:1500])
+        sent = r.status_code == 200
+    if sent:
         print('SEND_OK changesNotSentForReview=false')
     else:
-        # Some apps must first save changes, then send in a second edit.
+        # Save changes first, then send in a second explicit edit.
         r2 = s.post(B + f'/edits/{eid}:commit', params={'changesNotSentForReview': 'true'})
         print('SAVE_COMMIT_TRUE', r2.status_code, r2.text[:1000])
         if r2.status_code != 200:
