@@ -2,11 +2,9 @@ from PIL import Image, ImageDraw, ImageFont
 import os
 W,H=1080,1920
 TEAL_D=(5,74,66); TEAL=(16,150,128)
-FB='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
-FA='/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf'
+FB='tools/fonts/DejaVuSans-Bold.ttf'
+FA='tools/fonts/NotoSansArabic-Bold.ttf'
 # fallback fonts on CI runner
-for p in [FB,'/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf']:
-    if os.path.exists(p): FB=p; break
 def gradient():
     img=Image.new('RGB',(W,H)); d=ImageDraw.Draw(img)
     for y in range(H):

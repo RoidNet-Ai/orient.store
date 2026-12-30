@@ -81,7 +81,13 @@ print('EMU_DONE')
 
 # Arabic UI captures for store images
 sh('adb','shell','am','start','-n','com.orient.store/.MainActivity'); time.sleep(2)
-if tap_text('العربية', required=False):
+switched=False
+for attempt in range(3):
+    if find('English'): switched=True; break
+    tap_text('العربية', required=False); time.sleep(1)
+    if find('English'): switched=True; break
+print('AR_SWITCHED', switched)
+if switched:
     dump_text(); shot('ar-01-list')
     tap_text('إضافة', required=False); dump_text(); shot('ar-02-add')
     tap_text('إلغاء', required=False)
