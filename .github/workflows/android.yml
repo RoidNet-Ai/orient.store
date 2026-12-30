@@ -67,7 +67,7 @@ jobs:
           python3 tools/compose_screenshots.py
           ls store/images | wc -l
       - name: Upload proof artifacts
-        if: inputs.mode != 'verify'
+        if: always() && inputs.mode != 'verify'
         uses: actions/upload-artifact@v4
         with:
           name: orient-store-proof
