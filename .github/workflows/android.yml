@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: build, publish, publish-fast or verify
+        description: build, publish, publish-fast, publish-save or verify
         required: true
         default: build
 jobs:
@@ -16,7 +16,7 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - if: inputs.mode != 'verify'
         uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '8.7' }
+        with: { gradle-version: '8.11.1' }
       - name: Guard tests (double-back, permissions, digits, target API)
         if: inputs.mode != 'verify'
         run: python3 tools/guard_test.py
@@ -51,7 +51,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Emulator proof on release build
-        if: inputs.mode != 'verify' && inputs.mode != 'publish-fast'
+        if: inputs.mode != 'verify' && inputs.mode != 'publish-fast' && inputs.mode != 'publish-save'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -60,7 +60,7 @@ jobs:
           profile: pixel_6
           script: python3 tools/emu_drive.py app/build/outputs/apk/release/app-release.apk
       - name: Compose store screenshots from real emulator screens
-        if: inputs.mode != 'verify' && inputs.mode != 'publish-fast'
+        if: inputs.mode != 'verify' && inputs.mode != 'publish-fast' && inputs.mode != 'publish-save'
         run: |
           pip install -q pillow
           ls -la emu-shots
@@ -76,9 +76,10 @@ jobs:
             store/images
             app/build/outputs/apk/release/app-release.apk
       - name: Publish to Google Play and send for review
-        if: inputs.mode == 'publish' || inputs.mode == 'publish-fast'
+        if: inputs.mode == 'publish' || inputs.mode == 'publish-fast' || inputs.mode == 'publish-save'
         env:
           PLAY_SA_JSON: ${{ secrets.FIREBASE_SA_JSON }}
+          SAVE_ONLY: ${{ inputs.mode == 'publish-save' && '1' || '0' }}
         run: |
           pip install -q google-auth requests
           printf '%s' "$PLAY_SA_JSON" > play-sa.json
@@ -92,7 +93,7 @@ jobs:
           printf '%s' "$PLAY_SA_JSON" > play-sa.json
           python3 tools/play_internal.py
       - name: Independent Play read-back
-        if: inputs.mode == 'publish' || inputs.mode == 'publish-fast' || inputs.mode == 'verify'
+        if: inputs.mode == 'publish' || inputs.mode == 'publish-fast' || inputs.mode == 'publish-save' || inputs.mode == 'verify'
         env:
           PLAY_SA_JSON: ${{ secrets.FIREBASE_SA_JSON }}
         run: |
