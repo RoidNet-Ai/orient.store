@@ -1,12 +1,12 @@
 plugins { id 'com.android.application' }
 android {
     namespace 'com.orient.store'
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         applicationId 'com.orient.store'
         minSdk 24
-        targetSdk 35
-        versionCode 2
+        targetSdk 36
+        versionCode 3
         versionName '2.0.0'
     }
     signingConfigs {
